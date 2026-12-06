@@ -18,7 +18,7 @@
 
 ## Build from source
 
-Requirements: **JDK 17+** (this machine has Java 23 — fine) and the Android SDK. No Gradle install is needed; the wrapper distribution is already cached locally.
+Requirements: **JDK 17+** and the Android SDK (the Windows exe build additionally needs `jpackage`, which ships with the JDK). No Gradle install is needed — the wrapper downloads its pinned Gradle 9.1.0 distribution on first use.
 
 1. Point the build at the SDK — either set an env var:
 
@@ -32,11 +32,13 @@ Requirements: **JDK 17+** (this machine has Java 23 — fine) and the Android SD
    sdk.dir=C\:\\Users\\odhia\\AppData\\Local\\Android\\Sdk
    ```
 
-2. Build using the cached Gradle directly, from the project root:
+2. Build with the wrapper, from the project root:
 
    ```powershell
-   "C:\Users\odhia\.gradle\wrapper\dists\gradle-9.1.0-all\7wzd0jkjit61aq2p43wpjgij9\gradle-9.1.0\bin\gradle.bat" assembleDebug
+   .\gradlew.bat assembleDebug
    ```
+
+   (First run downloads the Gradle 9.1.0 `-bin` distribution, ~130 MB. If you already have a Gradle install or a cached distribution, calling `gradle assembleDebug` directly works too.)
 
 > [!NOTE]
 > The first build downloads Media3 (~20 MB); every other dependency is already in the local Gradle cache.
@@ -65,16 +67,17 @@ adb install app\build\outputs\apk\debug\app-debug.apk
 
 ## Architecture
 
-Single Gradle module `:app`, package `dev.justin.cinejoy`, six small layers:
+Two Gradle modules, package `dev.justin.cinejoy`, six small layers:
 
-| Layer | Location | What it does |
+| Module / Layer | Location | What it does |
 |---|---|---|
-| **data** | `data/` | `SourceRepository` (sources in SharedPreferences as JSON via `org.json`) and `SettingsRepository` (cache size in bytes, buffer minutes) |
-| **domain** | `domain/` | `StreamType` classification (HLS / DASH / progressive) and format helper utilities |
-| **player** | `player/` | `PlayerActivity` on Media3: `SimpleCache` + LRU evictor in `cacheDir/media`, `DefaultLoadControl` buffer tuning, cache-bypass when cache = Off |
-| **mobile UI** | `MainActivity.kt` | Source list (RecyclerView), add-source dialog, empty state, dark Aether theme |
-| **TV UI** | `tv/` | `TvMainActivity` flat grid, D-pad focus scale + glow, shared settings entry |
-| **settings** | `settings/` | Cache size / buffer radio dialogs, clear-cache row — all D-pad focusable |
+| **:app → data** | `data/` | `SourceRepository` (sources in SharedPreferences as JSON via `org.json`) and `SettingsRepository` (cache size in bytes, buffer minutes) |
+| **:app → domain** | `domain/` | `StreamType` classification (HLS / DASH / progressive) and format helper utilities |
+| **:app → player** | `player/` | `PlayerActivity` on Media3: `SimpleCache` + LRU evictor in `cacheDir/media`, `DefaultLoadControl` buffer tuning, cache-bypass when cache = Off |
+| **:app → mobile UI** | `MainActivity.kt` | Source list (RecyclerView), add-source dialog, empty state, dark Aether theme |
+| **:app → TV UI** | `tv/` | `TvMainActivity` flat grid, D-pad focus scale + glow, shared settings entry |
+| **:app → settings** | `settings/` | Cache size / buffer radio dialogs, clear-cache row — all D-pad focusable |
+| **:desktop** | `desktop/` | Java 17 Swing app (`Main`, `PlayerWindow`, `SourceStore`, `SettingsStore`) playing via vlcj/libVLC; packaged into `CineJoy.exe` by `jpackage` |
 
 Components registered in the manifest: `MainActivity` (LAUNCHER), `tv.TvMainActivity` (LEANBACK_LAUNCHER), `player.PlayerActivity` (PiP, singleTop), `settings.SettingsActivity`.
 
@@ -82,7 +85,7 @@ Components registered in the manifest: `MainActivity` (LAUNCHER), `tv.TvMainActi
 
 First-frame time is dominated by your source's host — CineJoy adds almost none of its own:
 
-- **CineJoy's own startup overhead** at the default "Buffer ahead: Off" setting is ~0.25 s of buffering before playback starts (`bufferForPlaybackMs = 250`); the disk cache adds no startup cost (it is bypassed on error and read-hits are local).
+- **CineJoy's own startup overhead** depends on the "Buffer ahead" setting: at the default **15 min** it's ~1.5 s of buffering before playback starts (`bufferForPlaybackMs = 1500`); setting **Off** drops it to ~0.25 s. The disk cache adds no startup cost (it is bypassed on error and read-hits are local).
 - **Reference measurement of cinejoy.pk** (measured in a real browser session, Dec 2026): home page load ~2.6–3.6 s; title page → player page ~1 s; **Play-click → first frame ~5 s on a fresh title (~2 s warm)** on its default "Light" server.
 - Raising "Buffer ahead" trades startup speed for resilience: each minute of buffer is in-memory, so 30+ min settings start slower and need RAM headroom.
 
@@ -104,10 +107,11 @@ Output: `desktop/build/distrib/CineJoy-windows-x64.zip` — unzip anywhere and r
 
 ## CI / Releases (GitHub Actions)
 
-[.github/workflows/build.yml](.github/workflows/build.yml) runs on every push/PR to `main`:
+[.github/workflows/build.yml](.github/workflows/build.yml) runs on every push/PR to `main`, on `v*` tags, and on manual `workflow_dispatch`:
 
-- **android** job (Ubuntu): builds debug + release APKs, uploads them as workflow artifacts
+- **android** job (Ubuntu): builds debug + release APKs, uploads them as workflow artifacts (incl. the R8 `mapping.txt` for de-obfuscation)
 - **desktop** job (Windows): builds the `CineJoy-windows-x64.zip` app image, uploads it as an artifact
+- **release** job (tags only): after both builds succeed, attaches both APKs + `mapping.txt` + the Windows zip to a GitHub Release with auto-generated notes
 
 **Cutting a release:** push a tag starting with `v` (e.g. `v1.0.0`) — both jobs attach their outputs (both APKs + the Windows zip) to a GitHub Release with auto-generated notes:
 
@@ -120,7 +124,7 @@ git push origin main --tags
 
 - **Cache size changes apply on your next playback launch** — the cache singleton is rebuilt with the new size the next time a player screen opens; no app restart needed. "Clear cache" releases the cache safely before deleting.
 - **Buffer ahead > 30 min needs RAM headroom** — the buffer is in-memory; the cache is on-disk. On low-RAM devices prefer smaller buffers.
-- **A source 404s?** Some hosts serve HLS with odd `Content-Type` headers (e.g. image types) — CineJoy classifies by URL/content, but if a URL is dead, try another.
+- **A source 404s?** Some hosts serve HLS with odd `Content-Type` headers (e.g. image types) — CineJoy classifies by URL extension, but if a URL is dead, try another.
 - **DASH on old TV boxes** — Android 5–6 devices are supported (minSdk 21), but DASH playback there depends on the device's Media3 decoders. HLS or MP4 sources are safer on old hardware.
 
 ## License / note
