@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#E50914</color>
+    <color name="bg">#000000</color>
+    <color name="surface">#141414</color>
+    <color name="surfaceHigh">#1F1F23</color>
+    <color name="textPrimary">#F5F5F1</color>
+    <color name="textSecondary">#B3B3B3</color>
+    <color name="divider">#262626</color>
+
+    <color name="tvBg">#0B0C10</color>
+    <color name="tvSurface">#151720</color>
+    <color name="tvSurfaceHigh">#1F2330</color>
+    <color name="tvAccent">#7C5CFF</color>
+    <color name="tvAccentHi">#9D85FF</color>
+    <color name="tvText">#F2F3F7</color>
+    <color name="tvTextDim">#9AA0B0</color>
+</resources>

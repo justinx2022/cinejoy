@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="13dp" />
+            <stroke
+                android:width="6dp"
+                android:color="#4D7C5CFF" />
+        </shape>
+    </item>
+    <item
+        android:bottom="3dp"
+        android:left="3dp"
+        android:right="3dp"
+        android:top="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tvSurface" />
+            <corners android:radius="@dimen/card_radius" />
+            <stroke
+                android:width="3dp"
+                android:color="@color/tvAccentHi" />
+        </shape>
+    </item>
+</layer-list>

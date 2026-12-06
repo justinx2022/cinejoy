@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- TV dark background -->
+    <path
+        android:fillColor="#0B0C10"
+        android:pathData="M0,0 L320,0 L320,180 L0,180 Z" />
+
+    <!-- Elevated surface panel -->
+    <path
+        android:fillColor="#151720"
+        android:pathData="M24,20 L296,20 A10,10 0 0,1 306,30 L306,150 A10,10 0 0,1 296,160 L24,160 A10,10 0 0,1 14,150 L14,30 A10,10 0 0,1 24,20 Z" />
+
+    <!-- Left play icon badge -->
+    <path
+        android:fillColor="#1F2330"
+        android:strokeColor="#7C5CFF"
+        android:strokeWidth="2"
+        android:pathData="M46,64 L78,64 A8,8 0 0,1 86,72 L86,108 A8,8 0 0,1 78,116 L46,116 A8,8 0 0,1 38,108 L38,72 A8,8 0 0,1 46,64 Z" />
+    <path
+        android:fillColor="#E50914"
+        android:pathData="M55,77 L74,90 L55,103 Z" />
+
+    <!-- Wordmark: CINEJOY -->
+    <path
+        android:strokeColor="#F2F3F7"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M122,76 L110,76 L106,80 L106,100 L110,104 L122,104 M133,76 L133,104 M145,104 L145,76 L161,104 L161,76 M187,76 L173,76 L173,104 L187,104 M173,90 L184,90 M211,76 L211,99 L207,104 L199,104 L196,100 M226,76 L237,76 L241,80 L241,100 L237,104 L226,104 L222,100 L222,80 Z M251,76 L259,90 L267,76 M259,90 L259,104" />
+
+    <!-- TV accent underline -->
+    <path
+        android:strokeColor="#7C5CFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M106,116 L267,116" />
+</vector>

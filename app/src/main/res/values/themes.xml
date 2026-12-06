@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CineJoy" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorPrimary">@color/surface</item>
+        <item name="colorPrimaryDark">@color/bg</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/textPrimary</item>
+        <item name="android:textColorSecondary">@color/textSecondary</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+
+    <style name="Theme.CineJoy.Tv" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/tvBg</item>
+        <item name="android:colorBackground">@color/tvBg</item>
+        <item name="colorPrimary">@color/tvSurface</item>
+        <item name="colorPrimaryDark">@color/tvBg</item>
+        <item name="colorAccent">@color/tvAccent</item>
+        <item name="android:colorAccent">@color/tvAccent</item>
+        <item name="android:textColorPrimary">@color/tvText</item>
+        <item name="android:textColorSecondary">@color/tvTextDim</item>
+        <item name="android:statusBarColor">@color/tvBg</item>
+        <item name="android:navigationBarColor">@color/tvBg</item>
+    </style>
+</resources>

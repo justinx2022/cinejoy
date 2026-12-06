@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CineJoy</string>
+    <string name="add_source">Add source</string>
+    <string name="settings">Settings</string>
+    <string name="clear_cache">Clear cache</string>
+    <string name="cache_size">Cache size</string>
+    <string name="buffer_ahead">Buffer ahead</string>
+    <string name="empty_state">Add your first source</string>
+</resources>
